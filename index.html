@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medidas de Tendencia Central - Colegio Escolaris</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --naranja: #db6015;
+            --amarillo: #f7be00;
+            --azul: #244b5a;
+            --rojo: #993921;
+            --bg: #f0f2f5;
+            --txt: #2d3436;
+            --white: #fff;
+            --lgray: #e9ecef
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            overflow: hidden
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center
+        }
+
+        .slides-wrap {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 15px 0
+        }
+
+        #slides {
+            width: 90%;
+            max-width: 960px;
+            height: 100%;
+            max-height: 600px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(36, 75, 90, .12);
+            position: relative;
+            overflow: hidden;
+            border-top: 5px solid var(--naranja)
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--azul);
+            color: var(--white);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(36, 75, 90, .3);
+            transition: all .3s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        .nav-btn:hover {
+            background: var(--naranja);
+            transform: translateY(-50%) scale(1.08);
+            box-shadow: 0 6px 20px rgba(219, 96, 21, .35)
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translateY(-50%)
+        }
+
+        #prev {
+            left: 10px
+        }
+
+        #next {
+            right: 10px
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 18px 30px 35px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .5s, transform .5s;
+            transform: translateY(8px);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0)
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--azul);
+            font-weight: 700;
+            margin-top: 0
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 6px
+        }
+
+        h1::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--amarillo), var(--naranja));
+            margin: 5px auto 0;
+            border-radius: 2px
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: var(--naranja);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px
+        }
+
+        p,
+        li {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 6px
+        }
+
+        .hbox {
+            background: linear-gradient(135deg, rgba(247, 190, 0, .08), rgba(247, 190, 0, .18));
+            border-left: 5px solid var(--amarillo);
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+            margin: 8px 0
+        }
+
+        .center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            flex: 1;
+            padding-top: 20px
+        }
+
+        .portada .center {
+            justify-content: center;
+            padding-top: 0
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-weight: 700;
+            color: var(--azul);
+            font-family: 'Courier New', monospace
+        }
+
+        .frac>span:first-child {
+            border-bottom: 2px solid var(--azul);
+            padding: 0 6px 2px;
+            align-self: stretch;
+            text-align: center
+        }
+
+        .frac>span:last-child {
+            padding: 2px 6px 0;
+            text-align: center
+        }
+
+        [style*="color:#fff"] .frac,
+        [style*="color: #fff"] .frac,
+        #quizQ .frac,
+        #gameQ .frac,
+        #practQ .frac,
+        .feedback .frac {
+            color: inherit
+        }
+
+        .feedback .frac>span:first-child,
+        [style*="color:#fff"] .frac>span:first-child,
+        [style*="color: #fff"] .frac>span:first-child,
+        #quizQ .frac>span:first-child,
+        #gameQ .frac>span:first-child,
+        #practQ .frac>span:first-child {
+            border-bottom-color: currentColor
+        }
+
+        .opt-btn .frac {
+            color: var(--azul)
+        }
+
+        .opt-btn .frac>span:first-child {
+            border-bottom-color: var(--azul)
+        }
+
+        .opt-btn {
+            font-size: .88rem
+        }
+
+        .xbar {
+            text-decoration: overline;
+            text-decoration-thickness: 2px;
+            font-weight: 800
+        }
+
+        .portada {
+            background: linear-gradient(145deg, rgba(36, 75, 90, .04) 0%, rgba(247, 190, 0, .08) 50%, rgba(219, 96, 21, .04) 100%)
+        }
+
+        .section-head {
+            color: var(--white);
+            background: linear-gradient(135deg, var(--azul), #1a3a47);
+            padding: 16px 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(36, 75, 90, .25)
+        }
+
+        .section-head::after {
+            display: none
+        }
+
+        .math-expr {
+            font-family: 'Courier New', monospace;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--azul);
+            text-align: center;
+            padding: 12px 16px;
+            background: #f4f6f8;
+            border-radius: 10px;
+            margin: 8px 0;
+            line-height: 1.8;
+            border: 1px solid #e8ecf0
+        }
+
+        .step-box {
+            background: var(--white);
+            border-left: 4px solid var(--naranja);
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            margin-bottom: 10px;
+            transition: box-shadow .2s
+        }
+
+        .step-box:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .08)
+        }
+
+        .step-num {
+            font-weight: 700;
+            color: var(--rojo);
+            margin-bottom: 6px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .step-num::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--naranja);
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .sign-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 10px 0;
+            font-size: 1rem;
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .sign-table th {
+            background: linear-gradient(135deg, var(--azul), #1a3a47);
+            color: var(--white);
+            padding: 10px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600
+        }
+
+        .sign-table td {
+            padding: 9px 10px;
+            text-align: center;
+            border-bottom: 1px solid #eef1f4
+        }
+
+        .sign-table tr:nth-child(even) {
+            background: #f8fafb
+        }
+
+        .sign-table tr:hover {
+            background: rgba(247, 190, 0, .06)
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, rgba(36, 75, 90, .06), rgba(36, 75, 90, .12));
+            border: 2px solid var(--azul);
+            padding: 16px 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 10px auto;
+            max-width: 550px
+        }
+
+        .formula-box .formula {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--azul);
+            font-family: 'Courier New', monospace
+        }
+
+        .highlight-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--naranja);
+            font-family: 'Courier New', monospace
+        }
+
+        .btn-i {
+            background: linear-gradient(135deg, var(--azul), #1a3a47);
+            color: var(--white);
+            border: none;
+            padding: 10px 22px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .25s;
+            margin: 6px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(36, 75, 90, .2)
+        }
+
+        .btn-i:hover {
+            background: linear-gradient(135deg, var(--naranja), #c45510);
+            transform: translateY(-2px)
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: none;
+            text-align: center
+        }
+
+        .feedback.ok {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #a3d7b3;
+            display: block
+        }
+
+        .feedback.err {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #e8a8af;
+            display: block
+        }
+
+        .opt-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .opt-btn {
+            background: var(--white);
+            border: 2px solid var(--azul);
+            color: var(--azul);
+            padding: 12px 14px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .25s;
+            font-weight: 600
+        }
+
+        .opt-btn:hover {
+            background: var(--azul);
+            color: var(--white)
+        }
+
+        .opt-btn.correct {
+            background: #28a745;
+            color: var(--white);
+            border-color: #28a745
+        }
+
+        .opt-btn.wrong {
+            background: var(--rojo);
+            color: var(--white);
+            border-color: var(--rojo)
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            z-index: 100
+        }
+
+        .pdot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: all .3s
+        }
+
+        .pdot.active {
+            background: var(--naranja);
+            width: 20px;
+            border-radius: 4px
+        }
+
+        .bg-symbols {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0
+        }
+
+        .sym {
+            position: absolute;
+            font-size: 2.2rem;
+            color: var(--azul);
+            opacity: 0;
+            font-weight: bold;
+            animation: floatUp 8s linear infinite
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0) scale(.5);
+                opacity: 0
+            }
+
+            20% {
+                opacity: .1
+            }
+
+            80% {
+                opacity: .1
+            }
+
+            100% {
+                transform: translateY(-20vh) rotate(360deg) scale(1.2);
+                opacity: 0
+            }
+        }
+
+        .sym:nth-child(1) {
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 9s;
+            color: var(--naranja)
+        }
+
+        .sym:nth-child(2) {
+            left: 25%;
+            animation-delay: 2s;
+            animation-duration: 11s;
+            color: var(--rojo)
+        }
+
+        .sym:nth-child(3) {
+            left: 85%;
+            animation-delay: 1s;
+            animation-duration: 8s
+        }
+
+        .sym:nth-child(4) {
+            left: 70%;
+            animation-delay: 3s;
+            animation-duration: 10s;
+            color: var(--amarillo)
+        }
+
+        .sym:nth-child(5) {
+            left: 50%;
+            animation-delay: 5s;
+            animation-duration: 12s;
+            color: var(--naranja)
+        }
+
+        .sym:nth-child(6) {
+            left: 15%;
+            animation-delay: 4s;
+            animation-duration: 7s
+        }
+
+        .sym:nth-child(7) {
+            left: 80%;
+            animation-delay: 6s;
+            animation-duration: 9s;
+            color: var(--rojo)
+        }
+
+        .data-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin: 10px 0
+        }
+
+        .data-chip {
+            background: linear-gradient(135deg, var(--azul), #1a3a47);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: .95rem;
+            transition: transform .2s
+        }
+
+        .data-chip:hover {
+            transform: scale(1.1)
+        }
+
+        .data-chip.hl {
+            background: linear-gradient(135deg, var(--naranja), #c45510)
+        }
+
+        .concept-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
+            border-top: 4px solid var(--naranja);
+            margin: 8px 0;
+            transition: transform .2s
+        }
+
+        .concept-card:hover {
+            transform: translateY(-3px)
+        }
+
+        .concept-card h3 {
+            color: var(--naranja);
+            margin-bottom: 6px;
+            font-size: 1.1rem
+        }
+
+        .concept-card p {
+            margin: 0;
+            font-size: 1rem
+        }
+
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin: 10px 0
+        }
+
+        .drag-list {
+            list-style: none;
+            padding: 0;
+            max-width: 500px;
+            margin: 8px auto
+        }
+
+        .drag-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: var(--white);
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: grab;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: box-shadow .2s, border-color .2s;
+            user-select: none
+        }
+
+        .drag-item:active {
+            cursor: grabbing
+        }
+
+        .drag-item:hover {
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+            border-color: var(--azul)
+        }
+
+        .drag-item.drag-over {
+            border-color: var(--naranja);
+            background: rgba(247, 190, 0, .08)
+        }
+
+        .drag-item.order-correct {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, .08)
+        }
+
+        .drag-item.order-wrong {
+            border-color: var(--rojo);
+            background: rgba(153, 57, 33, .08)
+        }
+
+        .drag-handle {
+            color: #adb5bd;
+            font-size: 1.2rem
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(36, 75, 90, .05), rgba(36, 75, 90, .1));
+            border: 2px solid var(--azul);
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-align: center
+        }
+
+        .result-card .label {
+            font-size: .9rem;
+            color: #666;
+            margin-bottom: 4px
+        }
+
+        .result-card .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--naranja);
+            font-family: 'Courier New', monospace
+        }
+
+        @media(max-width:900px) {
+            .opt-grid {
+                grid-template-columns: 1fr
+            }
+
+            #slides {
+                width: 92%
+            }
+
+            .slide {
+                padding: 20px 18px 45px
+            }
+
+            .concepts-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <main class="slides-wrap">
+            <button id="prev" class="nav-btn" aria-label="Anterior" onclick="go(-1)">&#10094;</button>
+            <button id="next" class="nav-btn" aria-label="Siguiente" onclick="go(1)">&#10095;</button>
+            <div id="slides">
+                <!-- S1: PORTADA -->
+                <div class="slide portada active">
+                    <div class="bg-symbols">
+                        <div class="sym">x̄</div>
+                        <div class="sym">Mo</div>
+                        <div class="sym">Me</div>
+                        <div class="sym">∑</div>
+                        <div class="sym">fᵢ</div>
+                        <div class="sym">📊</div>
+                        <div class="sym">📈</div>
+                    </div>
+                    <div class="center" style="text-align:center;position:relative;z-index:2">
+                        <h2 style="margin-bottom:5px;font-size:1.3rem;color:var(--azul);font-weight:600">Matemática -
+                            Segundo Básico - Lección 18</h2>
+                        <h1 style="font-size:2.6rem;line-height:1.15;font-weight:800;letter-spacing:-.5px">Medidas de
+                            Tendencia Central</h1>
+                        <div style="display:flex;gap:15px;justify-content:center;margin:20px 0;flex-wrap:wrap">
+                            <div
+                                style="background:var(--naranja);color:#fff;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:1.1rem">
+                                Media</div>
+                            <div
+                                style="background:var(--azul);color:#fff;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:1.1rem">
+                                Moda</div>
+                            <div
+                                style="background:var(--rojo);color:#fff;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:1.1rem">
+                                Mediana</div>
+                        </div>
+                        <div class="hbox"
+                            style="border-radius:10px;border-left:none;border-top:5px solid var(--amarillo);max-width:600px;background:rgba(255,255,255,.9);box-shadow:0 5px 15px rgba(0,0,0,.05);padding:16px 20px">
+                            <p style="font-size:1.25rem;font-style:italic;margin:0;color:var(--azul)">"Las medidas de
+                                tendencia central nos ayudan a resumir un conjunto de datos con valores
+                                representativos."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S2: OBJETIVOS -->
+                <div class="slide">
+                    <h1>Objetivos de la Lección</h1>
+                    <div class="center" style="align-items:flex-start;margin-left:8%">
+                        <ul
+                            style="font-size:1.3rem;gap:10px;display:flex;flex-direction:column;list-style:none;padding:0">
+                            <li><span style="color:var(--naranja);font-weight:bold">✔</span> Comprender qué es la media
+                                aritmética.</li>
+                            <li><span style="color:var(--naranja);font-weight:bold">✔</span> Comprender qué es la moda.
+                            </li>
+                            <li><span style="color:var(--naranja);font-weight:bold">✔</span> Comprender qué es la
+                                mediana.</li>
+                            <li><span style="color:var(--naranja);font-weight:bold">✔</span> Calcular estas medidas con
+                                datos no agrupados.</li>
+                            <li><span style="color:var(--naranja);font-weight:bold">✔</span> Calcular estas medidas con
+                                datos agrupados paso a paso.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- S3: ACTIVACIÓN -->
+                <div class="slide">
+                    <h1>Activación de conocimientos previos</h1>
+                    <div class="center">
+                        <div class="hbox" style="width:80%">
+                            <h3 style="color:var(--rojo)">Reflexiona sobre estas preguntas:</h3>
+                            <ul style="font-size:1.25rem;padding-left:30px">
+                                <li>¿Cómo podríamos <strong>resumir</strong> muchos datos con pocos valores?</li>
+                                <li>¿Qué número podría <strong>representar mejor</strong> a un grupo de datos?</li>
+                                <li>¿Qué significa que un valor esté <strong>"en el centro"</strong> de los datos?</li>
+                            </ul>
+                        </div>
+                        <div style="text-align:center;margin-top:20px">
+                            <p style="color:var(--azul);font-weight:bold;font-size:1.2rem">Hoy aprenderemos tres formas
+                                de encontrar el "centro" de un conjunto de datos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S4: QUÉ SON -->
+                <div class="slide">
+                    <h1>¿Qué son las Medidas de Tendencia Central?</h1>
+                    <div class="center">
+                        <div class="hbox" style="width:85%;border-left-color:var(--azul)">
+                            <p style="font-size:1.3rem;margin:0"><strong>Definición:</strong> Son valores que
+                                representan el <strong>centro</strong> o el comportamiento más <strong>típico</strong>
+                                de un conjunto de datos.</p>
+                        </div>
+                        <div class="concepts-grid" style="margin-top:20px;width:90%">
+                            <div class="concept-card">
+                                <h3>Media Aritmética (x̄)</h3>
+                                <p>Es el <strong>promedio</strong> de todos los datos. Se suman todos y se divide entre
+                                    la cantidad.</p>
+                            </div>
+                            <div class="concept-card" style="border-top-color:var(--azul)">
+                                <h3 style="color:var(--azul)">Moda (Mo)</h3>
+                                <p>Es el dato que <strong>más se repite</strong> en el conjunto.</p>
+                            </div>
+                            <div class="concept-card" style="border-top-color:var(--rojo)">
+                                <h3 style="color:var(--rojo)">Mediana (Me)</h3>
+                                <p>Es el valor que queda <strong>en el centro</strong> cuando los datos están ordenados.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S5: EJEMPLO DATOS NO AGRUPADOS -->
+                <div class="slide">
+                    <h1>Ejemplo con Datos No Agrupados</h1>
+                    <p style="text-align:center;font-size:1rem">Nos dan la siguiente lista de datos <strong>sin
+                            ordenar</strong>:</p>
+                    <div class="data-grid" style="margin:10px 0;gap:10px">
+                        <span class="data-chip" style="font-size:1.2rem;padding:8px 18px">8</span>
+                        <span class="data-chip" style="font-size:1.2rem;padding:8px 18px">4</span>
+                        <span class="data-chip" style="font-size:1.2rem;padding:8px 18px">10</span>
+                        <span class="data-chip" style="font-size:1.2rem;padding:8px 18px">6</span>
+                        <span class="data-chip" style="font-size:1.2rem;padding:8px 18px">6</span>
+                    </div>
+                    <div class="step-box" style="margin-top:8px">
+                        <div class="step-num">Paso 1: Ordenar de menor a mayor</div>
+                        <div class="math-expr" style="font-size:1rem;padding:8px 14px">
+                            <span style="opacity:.5">8, 4, 10, 6, 6</span> &nbsp;→&nbsp; <strong
+                                style="color:var(--rojo);font-size:1.1rem">4, 6, 6, 8, 10</strong>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:center;gap:16px;margin-top:10px">
+                        <div class="formula-box" style="flex:1;max-width:160px;padding:10px 14px">
+                            <p style="margin:0;font-size:.85rem;color:#666">Cantidad de datos</p>
+                            <div class="highlight-num" style="font-size:1.5rem">N = 5</div>
+                        </div>
+                        <div class="formula-box" style="flex:1;max-width:160px;padding:10px 14px">
+                            <p style="margin:0;font-size:.85rem;color:#666">Dato menor</p>
+                            <div class="highlight-num" style="font-size:1.5rem">4</div>
+                        </div>
+                        <div class="formula-box" style="flex:1;max-width:160px;padding:10px 14px">
+                            <p style="margin:0;font-size:.85rem;color:#666">Dato mayor</p>
+                            <div class="highlight-num" style="font-size:1.5rem">10</div>
+                        </div>
+                    </div>
+                    <div class="hbox" style="margin-top:8px">
+                        <p style="margin:0;text-align:center">A partir de estos datos <strong>ordenados</strong>
+                            calcularemos la <strong>media</strong>, la <strong>moda</strong> y la
+                            <strong>mediana</strong>.</p>
+                    </div>
+                </div>
+
+                <!-- S6: MEDIA NO AGRUPADOS -->
+                <div class="slide">
+                    <h1>Media Aritmética (Datos No Agrupados)</h1>
+                    <div class="hbox" style="border-left-color:var(--azul)">
+                        <p style="margin:0;font-size:1.15rem"><strong>Definición:</strong> La media aritmética es el
+                            <strong>promedio</strong> de los datos. Se obtiene sumando todos los valores y dividiendo
+                            entre la cantidad total.</p>
+                    </div>
+                    <div class="formula-box" style="margin:10px auto">
+                        <div class="formula" style="display:flex;align-items:center;justify-content:center;gap:10px">
+                            Media&nbsp;=&nbsp;<span
+                                style="display:inline-flex;flex-direction:column;align-items:center"><span>Suma de los
+                                    datos</span><span
+                                    style="width:100%;height:2px;background:var(--azul)"></span><span>Cantidad de
+                                    datos</span></span></div>
+                    </div>
+                    <div class="step-box">
+                        <div class="step-num">Paso a paso</div>
+                        <div class="math-expr" style="text-align:left;padding:10px 20px">
+                            <div style="text-align:center;margin-bottom:8px"><strong
+                                    style="color:var(--naranja)">4</strong> + <strong
+                                    style="color:var(--naranja)">6</strong> + <strong
+                                    style="color:var(--naranja)">6</strong> + <strong
+                                    style="color:var(--naranja)">8</strong> + <strong
+                                    style="color:var(--naranja)">10</strong> = <strong
+                                    style="color:var(--rojo)">34</strong> &nbsp;&nbsp;|&nbsp;&nbsp; N =
+                                <strong>5</strong></div>
+                            <div
+                                style="display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:2px 8px;align-items:center">
+                                <span style="text-align:right">Media</span><span>=</span><span
+                                    style="display:inline-flex;align-items:center;gap:4px"><span
+                                        style="display:inline-flex;flex-direction:column;align-items:center"><span>34</span><span
+                                            style="width:100%;height:2px;background:var(--azul)"></span><span>5</span></span></span>
+                                <span style="text-align:right"></span><span>=</span><span><strong
+                                        style="color:var(--rojo);font-size:1.3rem">6.8</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hbox">
+                        <p style="margin:0;text-align:center">👉 <strong>Media = 6.8</strong> — Esto significa que si
+                            todos los datos fueran iguales, cada uno valdría 6.8</p>
+                    </div>
+                </div>
+
+                <!-- S7: MODA NO AGRUPADOS -->
+                <div class="slide">
+                    <h1>Moda (Datos No Agrupados)</h1>
+                    <div class="hbox" style="border-left-color:var(--azul)">
+                        <p style="margin:0;font-size:1.15rem"><strong>Definición:</strong> La moda es el dato que
+                            <strong>más se repite</strong> en el conjunto.</p>
+                    </div>
+                    <p style="text-align:center;font-size:1.1rem;margin-top:15px">Nuestros datos:</p>
+                    <div class="data-grid" style="margin:10px 0;gap:12px">
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px">4</span>
+                        <span class="data-chip hl"
+                            style="font-size:1.3rem;padding:10px 20px;box-shadow:0 0 15px rgba(219,96,21,.4)">6</span>
+                        <span class="data-chip hl"
+                            style="font-size:1.3rem;padding:10px 20px;box-shadow:0 0 15px rgba(219,96,21,.4)">6</span>
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px">8</span>
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px">10</span>
+                    </div>
+                    <div class="step-box" style="margin-top:15px">
+                        <div class="step-num">Observemos</div>
+                        <div class="math-expr">
+                            El número <strong style="color:var(--naranja)">6</strong> aparece <strong
+                                style="color:var(--rojo)">2 veces</strong><br>
+                            Los demás números aparecen solo 1 vez<br>
+                            <strong style="font-size:1.3rem;color:var(--rojo)">👉 Moda = 6</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S8: MEDIANA NO AGRUPADOS -->
+                <div class="slide">
+                    <h1>Mediana (Datos No Agrupados)</h1>
+                    <div class="hbox" style="border-left-color:var(--azul)">
+                        <p style="margin:0;font-size:1.15rem"><strong>Definición:</strong> La mediana es el valor que
+                            queda <strong>en el centro</strong> cuando los datos están ordenados de menor a mayor.</p>
+                    </div>
+                    <p style="text-align:center;font-size:1.1rem;margin-top:15px">Los datos <strong>ya
+                            ordenados</strong>:</p>
+                    <div class="data-grid" style="margin:10px 0;gap:12px">
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px;opacity:.5">4</span>
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px;opacity:.5">6</span>
+                        <span class="data-chip hl"
+                            style="font-size:1.3rem;padding:10px 20px;box-shadow:0 0 15px rgba(219,96,21,.4)">6</span>
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px;opacity:.5">8</span>
+                        <span class="data-chip" style="font-size:1.3rem;padding:10px 20px;opacity:.5">10</span>
+                    </div>
+                    <div class="step-box" style="margin-top:10px">
+                        <div class="step-num">¿Cómo encontrarla?</div>
+                        <div class="math-expr">
+                            N = 5 (cantidad impar)<br>
+                            Posición central = <span class="frac"><span>(5 + 1)</span><span>2</span></span> = <strong
+                                style="color:var(--naranja)">3ª posición</strong><br>
+                            El dato en la 3ª posición es: <strong style="color:var(--rojo);font-size:1.4rem">6</strong>
+                        </div>
+                    </div>
+                    <div class="hbox">
+                        <p style="margin:0;text-align:center">👉 <strong>Mediana = 6</strong> — Dos datos quedan a la
+                            izquierda y dos a la derecha.</p>
+                    </div>
+                </div>
+
+                <!-- S9: CONCLUSIÓN SIMPLE -->
+                <div class="slide">
+                    <h1>Resumen: Datos No Agrupados</h1>
+                    <div class="center">
+                        <div
+                            style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:15px 0;width:90%">
+                            <div class="result-card" style="flex:1;min-width:180px">
+                                <div class="label">Media Aritmética (x̄)</div>
+                                <div class="value">6.8</div>
+                                <p style="font-size:.9rem;color:#666;margin:6px 0 0">El promedio</p>
+                            </div>
+                            <div class="result-card" style="flex:1;min-width:180px">
+                                <div class="label">Moda (Mo)</div>
+                                <div class="value">6</div>
+                                <p style="font-size:.9rem;color:#666;margin:6px 0 0">El más repetido</p>
+                            </div>
+                            <div class="result-card" style="flex:1;min-width:180px">
+                                <div class="label">Mediana (Me)</div>
+                                <div class="value">6</div>
+                                <p style="font-size:.9rem;color:#666;margin:6px 0 0">El valor central</p>
+                            </div>
+                        </div>
+                        <div class="hbox" style="width:85%;border-left-color:var(--azul)">
+                            <h3 style="color:var(--azul)">En resumen:</h3>
+                            <ul style="font-size:1.15rem;padding-left:28px">
+                                <li>La <strong>media</strong> es el promedio de todos los datos.</li>
+                                <li>La <strong>moda</strong> es el valor que más se repite.</li>
+                                <li>La <strong>mediana</strong> es el valor que queda en el centro al ordenar los datos.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S10: TRANSICIÓN -->
+                <div class="slide portada">
+                    <div class="bg-symbols">
+                        <div class="sym">∑</div>
+                        <div class="sym">fᵢ</div>
+                        <div class="sym">xᵢ</div>
+                        <div class="sym">📊</div>
+                        <div class="sym">Fᵢ</div>
+                        <div class="sym">Mo</div>
+                        <div class="sym">Me</div>
+                    </div>
+                    <div class="center" style="text-align:center;position:relative;z-index:2">
+                        <h1 class="section-head" style="font-size:2rem;padding:25px 40px">📊 Datos Agrupados</h1>
+                        <p style="font-size:1.4rem;color:var(--azul);font-weight:600;margin:25px 0">"Ahora aprenderemos
+                            a calcular estas medidas cuando los datos están organizados en intervalos."</p>
+                        <div class="hbox"
+                            style="border-radius:10px;border-left:none;border-top:5px solid var(--amarillo);max-width:550px;background:rgba(255,255,255,.9)">
+                            <p style="margin:0;font-size:1.1rem">Cuando hay muchos datos, se agrupan en
+                                <strong>intervalos</strong> y necesitamos <strong>fórmulas especiales</strong> para
+                                calcular la media, moda y mediana.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S11: TABLA DATOS AGRUPADOS -->
+                <div class="slide">
+                    <h1>Tabla de Datos Agrupados</h1>
+                    <p style="text-align:center;font-size:1.05rem">Trabajaremos con la siguiente tabla de frecuencias:
+                    </p>
+                    <table class="sign-table" style="max-width:650px;margin:12px auto">
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th>Marca de clase (xᵢ)</th>
+                                <th>Frecuencia (fᵢ)</th>
+                                <th>Frec. acumulada (Fᵢ)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>[10 – 20)</td>
+                                <td>15</td>
+                                <td>3</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td>[20 – 30)</td>
+                                <td>25</td>
+                                <td>5</td>
+                                <td>8</td>
+                            </tr>
+                            <tr>
+                                <td>[30 – 40)</td>
+                                <td>35</td>
+                                <td>8</td>
+                                <td>16</td>
+                            </tr>
+                            <tr>
+                                <td>[40 – 50)</td>
+                                <td>45</td>
+                                <td><strong style="color:var(--rojo)">10</strong></td>
+                                <td>26</td>
+                            </tr>
+                            <tr>
+                                <td>[50 – 60)</td>
+                                <td>55</td>
+                                <td>7</td>
+                                <td>33</td>
+                            </tr>
+                            <tr>
+                                <td>[60 – 70)</td>
+                                <td>65</td>
+                                <td>4</td>
+                                <td>37</td>
+                            </tr>
+                            <tr style="background:rgba(247,190,0,.15);font-weight:700">
+                                <td>Total</td>
+                                <td></td>
+                                <td>N = 37</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="hbox">
+                        <div style="margin:0;font-size:.95rem">
+                            <p style="margin:0"><strong>📌 Nota:</strong></p>
+                            <p style="margin:3px 0 0">• La <strong>marca de clase</strong> (xᵢ) es el punto medio de
+                                cada intervalo.</p>
+                            <p style="margin:3px 0 0">• La <strong>frecuencia acumulada</strong> (Fᵢ) es la suma
+                                progresiva de las frecuencias.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S12: MEDIA AGRUPADA -->
+                <div class="slide">
+                    <div
+                        style="background:linear-gradient(135deg,var(--azul),#1a3a47);color:#fff;padding:8px 18px;border-radius:10px;text-align:center;margin-bottom:6px">
+                        <span style="font-size:1rem;font-weight:700">Datos Agrupados – Media (<span class="xbar"
+                                style="color:#fff">x</span>)</span>
+                    </div>
+                    <!-- Table FIRST -->
+                    <table class="sign-table" style="max-width:560px;margin:4px auto;font-size:.82rem">
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th>xᵢ</th>
+                                <th>fᵢ</th>
+                                <th>fᵢ · xᵢ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>[10 – 20)</td>
+                                <td>15</td>
+                                <td>3</td>
+                                <td>45</td>
+                            </tr>
+                            <tr>
+                                <td>[20 – 30)</td>
+                                <td>25</td>
+                                <td>5</td>
+                                <td>125</td>
+                            </tr>
+                            <tr>
+                                <td>[30 – 40)</td>
+                                <td>35</td>
+                                <td>8</td>
+                                <td>280</td>
+                            </tr>
+                            <tr>
+                                <td>[40 – 50)</td>
+                                <td>45</td>
+                                <td>10</td>
+                                <td>450</td>
+                            </tr>
+                            <tr>
+                                <td>[50 – 60)</td>
+                                <td>55</td>
+                                <td>7</td>
+                                <td>385</td>
+                            </tr>
+                            <tr>
+                                <td>[60 – 70)</td>
+                                <td>65</td>
+                                <td>4</td>
+                                <td>260</td>
+                            </tr>
+                            <tr style="background:rgba(247,190,0,.15);font-weight:700">
+                                <td>Total</td>
+                                <td></td>
+                                <td><strong style="color:#2980b9">37</strong></td>
+                                <td><strong style="color:var(--naranja)">1545</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- Step explanation -->
+                    <p style="text-align:center;font-size:.9rem;margin:6px 0 2px"><strong>De la última fila
+                            tenemos:</strong></p>
+                    <p style="text-align:center;font-size:.9rem;margin:2px 0 6px"><strong
+                            style="color:var(--naranja)">Σ(fᵢ·xᵢ) = 1545</strong> &nbsp;&nbsp;&nbsp; <strong
+                            style="color:#2980b9">Σfᵢ = 37</strong></p>
+                    <p style="text-align:center;font-size:.9rem;margin:2px 0 4px"><strong>Ahora aplicamos la
+                            fórmula:</strong></p>
+                    <!-- Formula -->
+                    <div class="math-expr"
+                        style="margin:4px 0;padding:6px 14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem">
+                        <span class="xbar">x</span> = <span class="frac"><span style="color:var(--naranja)">Σ(fᵢ ·
+                                xᵢ)</span><span style="color:#2980b9">Σfᵢ</span></span>
+                    </div>
+                    <!-- Aligned calculation -->
+                    <div class="math-expr" style="padding:6px 16px;margin:4px 0;font-size:.95rem">
+                        <div
+                            style="display:inline-grid;grid-template-columns:auto auto auto;gap:2px 8px;align-items:center;text-align:left">
+                            <span style="text-align:right"><span class="xbar">x</span></span><span>=</span><span><span
+                                    class="frac"><span><strong
+                                            style="color:var(--naranja)">1545</strong></span><span><strong
+                                            style="color:#2980b9">37</strong></span></span></span>
+                            <span></span><span>=</span><span><strong
+                                    style="color:var(--rojo);font-size:1.2rem">41.76</strong></span>
+                        </div>
+                    </div>
+                    <div class="hbox" style="margin:4px 0;padding:6px 14px">
+                        <p style="margin:0;text-align:center;font-size:.85rem">👉 El <strong>promedio</strong> de los
+                            datos agrupados es aproximadamente <strong>41.76</strong></p>
+                    </div>
+                </div>
+
+                <!-- S13: MODA AGRUPADA -->
+                <div class="slide">
+                    <div
+                        style="background:linear-gradient(135deg,var(--azul),#1a3a47);color:#fff;padding:8px 18px;border-radius:10px;text-align:center;margin-bottom:6px">
+                        <span style="font-size:1rem;font-weight:700">Datos Agrupados – Moda (M<sub>o</sub>)</span>
+                    </div>
+                    <!-- Table FIRST with color coding -->
+                    <table class="sign-table" style="max-width:420px;margin:4px auto;font-size:.82rem">
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th>xᵢ</th>
+                                <th>fᵢ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>[10 – 20)</td>
+                                <td>15</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td>[20 – 30)</td>
+                                <td>25</td>
+                                <td>5</td>
+                            </tr>
+                            <tr style="background:rgba(39,174,96,.08)">
+                                <td>[30 – 40)</td>
+                                <td>35</td>
+                                <td><strong style="color:#27ae60">8</strong> <span
+                                        style="font-size:.7rem;color:#27ae60">← f<sub>i−1</sub></span></td>
+                            </tr>
+                            <tr
+                                style="outline:3px solid var(--naranja);outline-offset:-1px;background:rgba(219,96,21,.06)">
+                                <td><strong style="color:var(--naranja)">[40 – 50) ◄</strong> <span
+                                        style="font-size:.7rem">L<sub>i</sub>=<strong
+                                            style="color:var(--naranja)">40</strong></span></td>
+                                <td>45</td>
+                                <td><strong style="color:#2980b9">10</strong> <span
+                                        style="font-size:.7rem;color:#2980b9">← f<sub>i</sub></span></td>
+                            </tr>
+                            <tr style="background:rgba(142,68,173,.08)">
+                                <td>[50 – 60)</td>
+                                <td>55</td>
+                                <td><strong style="color:#8e44ad">7</strong> <span
+                                        style="font-size:.7rem;color:#8e44ad">← f<sub>i+1</sub></span></td>
+                            </tr>
+                            <tr>
+                                <td>[60 – 70)</td>
+                                <td>65</td>
+                                <td>4</td>
+                            </tr>
+                            <tr style="background:rgba(247,190,0,.15);font-weight:700">
+                                <td>Total</td>
+                                <td></td>
+                                <td>37</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- Step 1: Find modal interval -->
+                    <p style="text-align:center;font-size:.9rem;margin:6px 0 2px"><strong>El primer paso es encontrar el
+                            intervalo modal:</strong></p>
+                    <p style="text-align:center;font-size:.85rem;margin:2px 0 4px">Es el intervalo con la <strong>mayor
+                            frecuencia</strong>. En la tabla, <strong style="color:var(--naranja)">[40–50)</strong>
+                        tiene f<sub>i</sub> = <strong style="color:#2980b9">10</strong>, la más alta.</p>
+                    <!-- Step 2: Data from table -->
+                    <p style="text-align:center;font-size:.9rem;margin:6px 0 2px"><strong>Después tomamos los datos de
+                            la tabla que necesitaremos:</strong></p>
+                    <p style="text-align:center;font-size:.85rem;margin:2px 0 6px"><strong
+                            style="color:var(--naranja)">L<sub>i</sub> = 40</strong> &nbsp;&nbsp; <strong
+                            style="color:#2980b9">f<sub>i</sub> = 10</strong> &nbsp;&nbsp; <strong
+                            style="color:#27ae60">f<sub>i−1</sub> = 8</strong> &nbsp;&nbsp; <strong
+                            style="color:#8e44ad">f<sub>i+1</sub> = 7</strong> &nbsp;&nbsp; A = 10</p>
+                    <!-- Step 3: Apply formula -->
+                    <p style="text-align:center;font-size:.9rem;margin:2px 0 4px"><strong>Ahora aplicamos la
+                            fórmula:</strong></p>
+                    <!-- Formula with matching colors -->
+                    <div class="math-expr"
+                        style="margin:4px 0;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.9rem;flex-wrap:wrap">
+                        M<sub>o</sub> = <strong style="color:var(--naranja)">L<sub>i</sub></strong> + <span
+                            class="frac"><span>(<strong style="color:#2980b9">f<sub>i</sub></strong> − <strong
+                                    style="color:#27ae60">f<sub>i−1</sub></strong>)</span><span>(<strong
+                                    style="color:#2980b9">f<sub>i</sub></strong> − <strong
+                                    style="color:#27ae60">f<sub>i−1</sub></strong>) + (<strong
+                                    style="color:#2980b9">f<sub>i</sub></strong> − <strong
+                                    style="color:#8e44ad">f<sub>i+1</sub></strong>)</span></span> · A
+                    </div>
+                    <!-- Aligned calculation with matching colors -->
+                    <div class="math-expr" style="padding:6px 16px;margin:4px 0;font-size:.9rem">
+                        <div
+                            style="display:inline-grid;grid-template-columns:auto auto auto;gap:2px 8px;align-items:center;text-align:left">
+                            <span style="text-align:right">M<sub>o</sub></span><span>=</span><span><strong
+                                    style="color:var(--naranja)">40</strong> + <span class="frac"><span>(<strong
+                                            style="color:#2980b9">10</strong> − <strong
+                                            style="color:#27ae60">8</strong>)</span><span>(<strong
+                                            style="color:#2980b9">10</strong> − <strong
+                                            style="color:#27ae60">8</strong>) + (<strong
+                                            style="color:#2980b9">10</strong> − <strong
+                                            style="color:#8e44ad">7</strong>)</span></span> · 10</span>
+                            <span></span><span>=</span><span><strong style="color:var(--naranja)">40</strong> + <span
+                                    class="frac"><span><strong>2</strong></span><span><strong>5</strong></span></span> ·
+                                10</span>
+                            <span></span><span>=</span><span><strong style="color:var(--naranja)">40</strong> + 4</span>
+                            <span></span><span>=</span><span><strong
+                                    style="color:var(--rojo);font-size:1.15rem">44</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S14: MEDIANA AGRUPADA -->
+                <div class="slide">
+                    <div
+                        style="background:linear-gradient(135deg,var(--azul),#1a3a47);color:#fff;padding:8px 18px;border-radius:10px;text-align:center;margin-bottom:6px">
+                        <span style="font-size:1rem;font-weight:700">Datos Agrupados – Mediana (M<sub>e</sub>)</span>
+                    </div>
+                    <!-- Table FIRST with color coding -->
+                    <table class="sign-table" style="max-width:500px;margin:4px auto;font-size:.82rem">
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th>xᵢ</th>
+                                <th>fᵢ</th>
+                                <th>Fᵢ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>[10 – 20)</td>
+                                <td>15</td>
+                                <td>3</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td>[20 – 30)</td>
+                                <td>25</td>
+                                <td>5</td>
+                                <td>8</td>
+                            </tr>
+                            <tr style="background:rgba(39,174,96,.08)">
+                                <td>[30 – 40)</td>
+                                <td>35</td>
+                                <td>8</td>
+                                <td><strong style="color:#27ae60">16</strong> <span
+                                        style="font-size:.7rem;color:#27ae60">← F<sub>i−1</sub></span></td>
+                            </tr>
+                            <tr
+                                style="outline:3px solid var(--naranja);outline-offset:-1px;background:rgba(219,96,21,.06)">
+                                <td><strong style="color:var(--naranja)">[40 – 50) ◄</strong> <span
+                                        style="font-size:.7rem">L<sub>i</sub>=<strong
+                                            style="color:var(--naranja)">40</strong></span></td>
+                                <td>45</td>
+                                <td><strong style="color:#2980b9">10</strong> <span
+                                        style="font-size:.7rem;color:#2980b9">← f<sub>i</sub></span></td>
+                                <td><strong style="color:var(--rojo)">26</strong></td>
+                            </tr>
+                            <tr>
+                                <td>[50 – 60)</td>
+                                <td>55</td>
+                                <td>7</td>
+                                <td>33</td>
+                            </tr>
+                            <tr>
+                                <td>[60 – 70)</td>
+                                <td>65</td>
+                                <td>4</td>
+                                <td>37</td>
+                            </tr>
+                            <tr style="background:rgba(247,190,0,.15);font-weight:700">
+                                <td>Total</td>
+                                <td></td>
+                                <td><strong style="color:#8e44ad">37</strong> <span
+                                        style="font-size:.7rem;color:#8e44ad">← N</span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- Step 1: Find median class -->
+                    <p style="text-align:center;font-size:.9rem;margin:6px 0 2px"><strong>El primer paso es encontrar el
+                            intervalo de la mediana:</strong></p>
+                    <p style="text-align:center;font-size:.85rem;margin:2px 0 4px">Calculamos <span class="frac"
+                            style="font-size:.8rem"><span><strong
+                                    style="color:#8e44ad">N</strong></span><span>2</span></span> = <span class="frac"
+                            style="font-size:.8rem"><span><strong
+                                    style="color:#8e44ad">37</strong></span><span>2</span></span> =
+                        <strong>18.5</strong>. Buscamos la primera clase con F<sub>i</sub> ≥ 18.5 → <strong
+                            style="color:var(--naranja)">[40–50)</strong>.</p>
+                    <!-- Step 2: Data from table -->
+                    <p style="text-align:center;font-size:.9rem;margin:6px 0 2px"><strong>Después tomamos los datos de
+                            la tabla que necesitaremos:</strong></p>
+                    <p style="text-align:center;font-size:.85rem;margin:2px 0 6px"><strong
+                            style="color:var(--naranja)">L<sub>i</sub> = 40</strong> &nbsp;&nbsp; <strong
+                            style="color:#2980b9">f<sub>i</sub> = 10</strong> &nbsp;&nbsp; <strong
+                            style="color:#27ae60">F<sub>i−1</sub> = 16</strong> &nbsp;&nbsp; <strong
+                            style="color:#8e44ad">N = 37</strong> &nbsp;&nbsp; A = 10</p>
+                    <!-- Step 3: Apply formula -->
+                    <p style="text-align:center;font-size:.9rem;margin:2px 0 4px"><strong>Ahora aplicamos la
+                            fórmula:</strong></p>
+                    <!-- Formula with matching colors -->
+                    <div class="math-expr"
+                        style="margin:4px 0;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.9rem;flex-wrap:wrap">
+                        M<sub>e</sub> = <strong style="color:var(--naranja)">L<sub>i</sub></strong> + <span
+                            class="frac"><span><span class="frac"><span><strong
+                                            style="color:#8e44ad">N</strong></span><span>2</span></span> − <strong
+                                    style="color:#27ae60">F<sub>i−1</sub></strong></span><span><strong
+                                    style="color:#2980b9">f<sub>i</sub></strong></span></span> · A
+                    </div>
+                    <!-- Aligned calculation with matching colors -->
+                    <div class="math-expr" style="padding:6px 16px;margin:4px 0;font-size:.9rem">
+                        <div
+                            style="display:inline-grid;grid-template-columns:auto auto auto;gap:2px 8px;align-items:center;text-align:left">
+                            <span style="text-align:right">M<sub>e</sub></span><span>=</span><span><strong
+                                    style="color:var(--naranja)">40</strong> + <span
+                                    class="frac"><span><strong>18.5</strong> − <strong
+                                            style="color:#27ae60">16</strong></span><span><strong
+                                            style="color:#2980b9">10</strong></span></span> · 10</span>
+                            <span></span><span>=</span><span><strong style="color:var(--naranja)">40</strong> + <span
+                                    class="frac"><span><strong>2.5</strong></span><span>10</span></span> · 10</span>
+                            <span></span><span>=</span><span><strong style="color:var(--naranja)">40</strong> + 0.25 ·
+                                10</span>
+                            <span></span><span>=</span><span><strong style="color:var(--naranja)">40</strong> +
+                                2.5</span>
+                            <span></span><span>=</span><span><strong
+                                    style="color:var(--rojo);font-size:1.15rem">42.5</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S20: COMPARACIÓN FINAL -->
+                <div class="slide">
+                    <h1>Comparación Final de Resultados</h1>
+                    <div class="center">
+                        <div
+                            style="display:flex;gap:25px;justify-content:center;flex-wrap:wrap;margin:20px 0;width:90%">
+                            <div class="result-card" style="flex:1;min-width:200px;border-color:var(--naranja)">
+                                <div class="label">Media Aritmética (x̄)</div>
+                                <div class="value" style="font-size:2rem">41.76</div>
+                                <p style="font-size:.95rem;color:#666;margin:8px 0 0">El promedio de los datos</p>
+                            </div>
+                            <div class="result-card" style="flex:1;min-width:200px;border-color:var(--rojo)">
+                                <div class="label">Moda (Mo)</div>
+                                <div class="value" style="font-size:2rem">44</div>
+                                <p style="font-size:.95rem;color:#666;margin:8px 0 0">El valor más frecuente</p>
+                            </div>
+                            <div class="result-card" style="flex:1;min-width:200px;border-color:var(--azul)">
+                                <div class="label">Mediana (Me)</div>
+                                <div class="value" style="font-size:2rem">42.5</div>
+                                <p style="font-size:.95rem;color:#666;margin:8px 0 0">El valor central</p>
+                            </div>
+                        </div>
+                        <div class="hbox" style="width:85%">
+                            <p style="margin:0;text-align:center;font-size:1.1rem">Los tres valores son cercanos entre
+                                sí, lo que indica que los datos tienen una distribución <strong>relativamente
+                                    simétrica</strong> alrededor del centro.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S21: ACTIVIDAD COMPRENSIÓN -->
+                <div class="slide">
+                    <h1>🎯 Actividad: Comprensión</h1>
+                    <p style="text-align:center;font-size:1rem">Responde las siguientes preguntas sobre lo aprendido:
+                    </p>
+                    <div id="quizArea" style="max-width:600px;margin:0 auto">
+                        <div class="math-expr"
+                            style="background:var(--azul);color:#fff;padding:12px;border-radius:10px;font-size:1.1rem"
+                            id="quizQ"></div>
+                        <div class="opt-grid" id="quizOpts"></div>
+                        <div id="quizFb" class="feedback"></div>
+                        <div style="display:flex;justify-content:center;gap:10px;margin-top:10px">
+                            <button class="btn-i" onclick="retryQuiz()" style="display:none" id="quizRetry">🔄
+                                Reintentar</button>
+                            <button class="btn-i" onclick="nextQuiz()" style="display:none" id="quizNext">Siguiente
+                                →</button>
+                        </div>
+                        <p style="text-align:center;font-weight:bold;color:var(--azul);margin-top:8px" id="quizScore">
+                            Pregunta 1 de 6</p>
+                    </div>
+                </div>
+
+                <!-- S22: JUEGO -->
+                <div class="slide">
+                    <h1>🎮 Descubre el centro de los datos</h1>
+                    <p style="text-align:center;font-size:1rem">Selecciona la respuesta correcta para cada pregunta:</p>
+                    <div id="gameArea" style="max-width:600px;margin:0 auto">
+                        <div class="math-expr"
+                            style="background:var(--azul);color:#fff;padding:12px;border-radius:10px;font-size:1.05rem"
+                            id="gameQ"></div>
+                        <div class="opt-grid" id="gameOpts"></div>
+                        <div id="gameFb" class="feedback"></div>
+                        <div style="display:flex;justify-content:center;gap:10px;margin-top:10px">
+                            <button class="btn-i" onclick="nextGame()" style="display:none" id="gameNext">Siguiente
+                                →</button>
+                        </div>
+                        <p style="text-align:center;font-weight:bold;color:var(--azul);margin-top:8px" id="gameScore">
+                            Pregunta 1 de 6</p>
+                    </div>
+                </div>
+
+                <!-- S23: APLICACIÓN PRÁCTICA -->
+                <div class="slide">
+                    <h1>📊 Aplicación Práctica</h1>
+                    <p style="text-align:center;font-size:1rem">Se organizaron las edades de participantes en una
+                        actividad deportiva:</p>
+                    <table class="sign-table" style="max-width:550px;margin:8px auto;font-size:.9rem">
+                        <thead>
+                            <tr>
+                                <th>Intervalo</th>
+                                <th>xᵢ</th>
+                                <th>fᵢ</th>
+                                <th>Fᵢ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>[15–20)</td>
+                                <td>17.5</td>
+                                <td>4</td>
+                                <td>4</td>
+                            </tr>
+                            <tr>
+                                <td>[20–25)</td>
+                                <td>22.5</td>
+                                <td>9</td>
+                                <td>13</td>
+                            </tr>
+                            <tr>
+                                <td>[25–30)</td>
+                                <td>27.5</td>
+                                <td>12</td>
+                                <td>25</td>
+                            </tr>
+                            <tr>
+                                <td>[30–35)</td>
+                                <td>32.5</td>
+                                <td>7</td>
+                                <td>32</td>
+                            </tr>
+                            <tr>
+                                <td>[35–40)</td>
+                                <td>37.5</td>
+                                <td>3</td>
+                                <td>35</td>
+                            </tr>
+                            <tr style="background:rgba(247,190,0,.15);font-weight:700">
+                                <td>Total</td>
+                                <td></td>
+                                <td>35</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="practiceArea" style="max-width:600px;margin:0 auto">
+                        <div class="math-expr"
+                            style="background:var(--azul);color:#fff;padding:10px;border-radius:10px;font-size:1rem"
+                            id="practQ"></div>
+                        <div class="opt-grid" id="practOpts"></div>
+                        <div id="practFb" class="feedback"></div>
+                        <div style="display:flex;justify-content:center;margin-top:8px">
+                            <button class="btn-i" onclick="nextPract()" style="display:none" id="practNext">Siguiente
+                                →</button>
+                        </div>
+                        <p style="text-align:center;font-weight:bold;color:var(--azul);margin-top:6px" id="practScore">
+                            Pregunta 1 de 4</p>
+                    </div>
+                </div>
+
+                <!-- S24: REFUERZO -->
+                <div class="slide">
+                    <h1>🔁 Refuerzo del Aprendizaje</h1>
+                    <div class="concepts-grid" style="grid-template-columns:1fr 1fr">
+                        <div class="concept-card">
+                            <h3>Media Aritmética (<span class="xbar">x</span>)</h3>
+                            <p><strong>No agrupados:</strong> Sumar todos y dividir entre
+                                N.<br><strong>Agrupados:</strong> <span class="frac"
+                                    style="font-size:.85rem"><span>Σ(fᵢ·xᵢ)</span><span>Σfᵢ</span></span></p>
+                        </div>
+                        <div class="concept-card" style="border-top-color:var(--azul)">
+                            <h3 style="color:var(--azul)">Moda (M<sub>o</sub>)</h3>
+                            <p><strong>No agrupados:</strong> El dato que más se repite.<br><strong>Agrupados:</strong>
+                                Fórmula con clase modal y frecuencias vecinas.</p>
+                        </div>
+                        <div class="concept-card" style="border-top-color:var(--rojo)">
+                            <h3 style="color:var(--rojo)">Mediana (M<sub>e</sub>)</h3>
+                            <p><strong>No agrupados:</strong> El valor central al
+                                ordenar.<br><strong>Agrupados:</strong> Fórmula con <span class="frac"
+                                    style="font-size:.85rem"><span>N</span><span>2</span></span> y frecuencia acumulada.
+                            </p>
+                        </div>
+                        <div class="concept-card" style="border-top-color:#28a745">
+                            <h3 style="color:#28a745">📌 Recuerda</h3>
+                            <p>En datos agrupados, <strong>no basta con identificar la clase</strong>: se debe calcular
+                                el <strong>valor exacto</strong> con la fórmula correspondiente.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S25: METACOGNICIÓN -->
+                <div class="slide">
+                    <h1>🧠 Metacognición</h1>
+                    <div class="center">
+                        <div class="hbox" style="width:80%;border-left-color:var(--azul)">
+                            <h3 style="color:var(--azul)">Reflexiona sobre tu aprendizaje:</h3>
+                            <ul style="font-size:1.2rem;line-height:2;padding-left:30px">
+                                <li>¿Qué medida fue más fácil de calcular?</li>
+                                <li>¿Cuál fórmula necesito practicar más?</li>
+                                <li>¿Cómo sé qué datos usar en cada fórmula?</li>
+                                <li>¿En qué situaciones de la vida real usaría estas medidas?</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S26: CIERRE -->
+                <div class="slide portada">
+                    <div class="bg-symbols">
+                        <div class="sym">⭐</div>
+                        <div class="sym">📊</div>
+                        <div class="sym">✓</div>
+                        <div class="sym">🎯</div>
+                        <div class="sym">x̄</div>
+                        <div class="sym">Mo</div>
+                        <div class="sym">Me</div>
+                    </div>
+                    <div class="center" style="text-align:center;position:relative;z-index:2">
+                        <h1 style="font-size:2.5rem;font-weight:800">⭐ ¡Excelente trabajo!</h1>
+                        <p style="font-size:1.3rem;color:var(--azul);font-weight:600;margin:15px 0">"¡Ahora puedes
+                            calcular e interpretar las medidas de tendencia central en datos simples y agrupados!"</p>
+                        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0">
+                            <div
+                                style="background:rgba(40,167,69,.1);border:2px solid #28a745;padding:10px 18px;border-radius:10px;font-weight:600;color:#28a745">
+                                ✔ Media aritmética</div>
+                            <div
+                                style="background:rgba(40,167,69,.1);border:2px solid #28a745;padding:10px 18px;border-radius:10px;font-weight:600;color:#28a745">
+                                ✔ Moda exacta</div>
+                            <div
+                                style="background:rgba(40,167,69,.1);border:2px solid #28a745;padding:10px 18px;border-radius:10px;font-weight:600;color:#28a745">
+                                ✔ Mediana exacta</div>
+                            <div
+                                style="background:rgba(40,167,69,.1);border:2px solid #28a745;padding:10px 18px;border-radius:10px;font-weight:600;color:#28a745">
+                                ✔ Datos agrupados</div>
+                        </div>
+                        <div
+                            style="border:4px solid var(--azul);border-radius:16px;padding:24px 40px;margin-top:15px;max-width:500px;background:linear-gradient(135deg,rgba(36,75,90,.06),rgba(247,190,0,.08));box-shadow:0 6px 20px rgba(36,75,90,.15)">
+                            <p
+                                style="font-size:1.6rem;font-weight:800;color:var(--azul);margin:0 0 6px;letter-spacing:1px">
+                                COLEGIO ESCOLARIS</p>
+                            <p style="font-size:1.8rem;font-weight:800;color:var(--naranja);margin:0">¡SIGUE ADELANTE!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar" id="progBar"></div>
+        </main>
+    </div>
+    <script>
+        // ── NAVIGATION ──
+        const slides = document.querySelectorAll('.slide'); let cur = 0;
+        function go(d) { cur = Math.max(0, Math.min(slides.length - 1, cur + d)); update(); }
+        function update() { slides.forEach((s, i) => s.classList.toggle('active', i === cur)); document.getElementById('prev').disabled = cur === 0; document.getElementById('next').disabled = cur === slides.length - 1; document.querySelectorAll('.pdot').forEach((d, i) => d.classList.toggle('active', i === cur)); }
+        const pb = document.getElementById('progBar'); for (let i = 0; i < slides.length; i++) { const d = document.createElement('div'); d.className = 'pdot' + (i === 0 ? ' active' : ''); pb.appendChild(d); }
+        document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') go(1); if (e.key === 'ArrowLeft') go(-1); });
+
+        // ── HELPER: fraction HTML ──
+        function F(n, d) { return '<span class=\"frac\"><span>' + n + '</span><span>' + d + '</span></span>'; }
+
+        // ── QUIZ: COMPRENSIÓN ──
+        const quizData = [
+            { q: '¿Cuál es la diferencia entre media, moda y mediana?', opts: ['Son lo mismo', 'La media es el promedio, la moda el más repetido, la mediana el central', 'Solo sirven para datos agrupados', 'Se calculan igual'], ans: 1, fb: 'La media es el promedio, la moda es el valor más repetido, y la mediana es el valor central.' },
+            { q: '¿Cómo se identifica la clase modal en datos agrupados?', opts: ['La clase con menor frecuencia', 'La clase del medio', 'La clase con mayor frecuencia', 'La primera clase'], ans: 2, fb: 'La clase modal es el intervalo que tiene la frecuencia más alta.' },
+            { q: '¿Qué significa ' + F('N', '2') + ' en el cálculo de la mediana agrupada?', opts: ['El dato mayor dividido entre 2', 'La mitad del total de datos', 'La frecuencia del último intervalo', 'El promedio'], ans: 1, fb: F('N', '2') + ' nos indica la posición donde se encuentra la mediana.' },
+            { q: '¿Qué dato se toma como F<sub>i−1</sub> en la fórmula de la mediana?', opts: ['La frecuencia de la clase mediana', 'La frecuencia acumulada de la clase ANTERIOR a la mediana', 'El total de datos', 'La marca de clase'], ans: 1, fb: 'F<sub>i−1</sub> es la frecuencia acumulada de la clase inmediatamente anterior a la clase mediana.' },
+            { q: 'En nuestro ejemplo, ¿cuál es la media agrupada?', opts: ['44', '42.5', '41.76', '37'], ans: 2, fb: 'Media = ' + F('Σ(fᵢ·xᵢ)', 'Σfᵢ') + ' = ' + F('1545', '37') + ' ≈ 41.76' },
+            { q: '¿Por qué la moda agrupada NO es simplemente el intervalo [40–50)?', opts: ['Porque hay que calcular el valor exacto dentro de la clase modal', 'Porque no es la clase con mayor frecuencia', 'Porque la moda no existe en datos agrupados', 'Porque el intervalo es la mediana'], ans: 0, fb: 'En datos agrupados, se debe usar la fórmula para encontrar el valor exacto de la moda dentro de la clase modal.' }
+        ];
+        let qIdx = 0, qScore = 0, qAnswered = false;
+        function loadQuiz() {
+            const q = quizData[qIdx]; document.getElementById('quizQ').innerHTML = q.q;
+            const og = document.getElementById('quizOpts'); og.innerHTML = ''; qAnswered = false;
+            q.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt-btn'; b.innerHTML = o; b.onclick = () => checkQuiz(i, b); og.appendChild(b); });
+            document.getElementById('quizFb').className = 'feedback'; document.getElementById('quizFb').innerHTML = '';
+            document.getElementById('quizNext').style.display = 'none'; document.getElementById('quizRetry').style.display = 'none';
+            document.getElementById('quizScore').textContent = 'Pregunta ' + (qIdx + 1) + ' de ' + quizData.length;
+        }
+        function checkQuiz(i, btn) {
+            if (qAnswered) return; qAnswered = true;
+            const q = quizData[qIdx]; const btns = document.querySelectorAll('#quizOpts .opt-btn'); btns.forEach(b => b.style.pointerEvents = 'none');
+            if (i === q.ans) { btn.classList.add('correct'); qScore++; document.getElementById('quizFb').className = 'feedback ok'; document.getElementById('quizFb').innerHTML = '¡Correcto! ' + q.fb; document.getElementById('quizNext').style.display = 'inline-block'; }
+            else { btn.classList.add('wrong'); btns[q.ans].classList.add('correct'); document.getElementById('quizFb').className = 'feedback err'; document.getElementById('quizFb').innerHTML = 'Incorrecto. ' + q.fb; document.getElementById('quizRetry').style.display = 'inline-block'; document.getElementById('quizNext').style.display = 'inline-block'; }
+        }
+        function retryQuiz() { loadQuiz(); }
+        function nextQuiz() { qIdx++; if (qIdx >= quizData.length) { document.getElementById('quizQ').innerHTML = '🎉 ¡Quiz completado! Aciertos: ' + qScore + '/' + quizData.length; document.getElementById('quizOpts').innerHTML = ''; document.getElementById('quizFb').className = 'feedback'; document.getElementById('quizNext').style.display = 'none'; document.getElementById('quizRetry').style.display = 'none'; document.getElementById('quizScore').textContent = 'Finalizado'; return; } loadQuiz(); }
+        loadQuiz();
+
+        // ── GAME: DESCUBRE EL CENTRO ──
+        const gameData = [
+            { q: 'Si los datos son: 3, 5, 5, 7, 10 → ¿Cuál es la moda?', opts: ['3', '5', '7', '10'], ans: 1, fb: 'El 5 se repite 2 veces, más que cualquier otro dato.' },
+            { q: 'Si los datos son: 2, 4, 6, 8 → ¿Cuál es la mediana?', opts: ['4', '5', '6', '8'], ans: 1, fb: 'Con cantidad par, la mediana es ' + F('4+6', '2') + ' = 5' },
+            { q: '¿Qué fórmula se usa para la moda agrupada?', opts: ['<span style="font-size:.8rem">Mo = ' + F('Σ(fᵢ·xᵢ)', 'N') + '</span>', '<span style="font-size:.75rem">Mo = Lᵢ + ' + F('(fᵢ−fᵢ₋₁)', '(fᵢ−fᵢ₋₁)+(fᵢ−fᵢ₊₁)') + '·A</span>', '<span style="font-size:.8rem">Mo = ' + F('N', '2') + '</span>', 'Mo = Lᵢ + A'], ans: 1, fb: 'La fórmula de la moda agrupada usa las frecuencias vecinas de la clase modal.' },
+            { q: 'En la fórmula de la mediana agrupada, ¿qué representa Lᵢ?', opts: ['La frecuencia acumulada', 'El total de datos', 'El límite inferior de la clase mediana', 'La amplitud'], ans: 2, fb: 'Lᵢ es el límite inferior de la clase donde cae la mediana.' },
+            { q: 'Si N=37, ¿cuál es ' + F('N', '2') + '?', opts: ['18', '18.5', '19', '37'], ans: 1, fb: F('N', '2') + ' = ' + F('37', '2') + ' = 18.5' },
+            { q: '¿Qué representa la marca de clase (xᵢ)?', opts: ['La frecuencia del intervalo', 'El límite superior', 'El punto medio del intervalo', 'El rango'], ans: 2, fb: 'La marca de clase es el promedio de los límites del intervalo.' }
+        ];
+        let gIdx = 0, gScore = 0, gAnswered = false;
+        function loadGame() {
+            const q = gameData[gIdx]; document.getElementById('gameQ').innerHTML = q.q;
+            const og = document.getElementById('gameOpts'); og.innerHTML = ''; gAnswered = false;
+            q.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt-btn'; b.innerHTML = o; b.onclick = () => checkGame(i, b); og.appendChild(b); });
+            document.getElementById('gameFb').className = 'feedback'; document.getElementById('gameFb').innerHTML = '';
+            document.getElementById('gameNext').style.display = 'none';
+            document.getElementById('gameScore').textContent = 'Pregunta ' + (gIdx + 1) + ' de ' + gameData.length;
+        }
+        function checkGame(i, btn) {
+            if (gAnswered) return; gAnswered = true;
+            const q = gameData[gIdx]; const btns = document.querySelectorAll('#gameOpts .opt-btn'); btns.forEach(b => b.style.pointerEvents = 'none');
+            if (i === q.ans) { btn.classList.add('correct'); gScore++; document.getElementById('gameFb').className = 'feedback ok'; document.getElementById('gameFb').innerHTML = '¡Correcto! ' + q.fb; }
+            else { btn.classList.add('wrong'); btns[q.ans].classList.add('correct'); document.getElementById('gameFb').className = 'feedback err'; document.getElementById('gameFb').innerHTML = 'Incorrecto. ' + q.fb; }
+            document.getElementById('gameNext').style.display = 'inline-block';
+        }
+        function nextGame() { gIdx++; if (gIdx >= gameData.length) { document.getElementById('gameQ').innerHTML = '🎉 ¡Juego completado! Aciertos: ' + gScore + '/' + gameData.length; document.getElementById('gameOpts').innerHTML = ''; document.getElementById('gameFb').className = 'feedback'; document.getElementById('gameNext').style.display = 'none'; document.getElementById('gameScore').textContent = 'Finalizado'; return; } loadGame(); }
+        loadGame();
+
+        // ── PRACTICE: APLICACIÓN ──
+        // Table: [15-20) xi=17.5 fi=4 Fi=4, [20-25) xi=22.5 fi=9 Fi=13, [25-30) xi=27.5 fi=12 Fi=25, [30-35) xi=32.5 fi=7 Fi=32, [35-40) xi=37.5 fi=3 Fi=35, N=35
+        const practData = [
+            { q: '¿Cuál es la media aritmética agrupada? (Σfᵢ·xᵢ = 942.5)', opts: ['26.93', '27.50', '25.00', '30.00'], ans: 0, fb: 'Media = ' + F('942.5', '35') + ' ≈ 26.93' },
+            { q: '¿Cuál es la mediana agrupada? (clase mediana: [25–30), F<sub>i−1</sub>=13)', opts: ['25.00', '27.50', '26.88', '28.00'], ans: 2, fb: 'Me = 25 + ' + F('17.5−13', '12') + '·5 = 25 + 1.875 ≈ 26.88' },
+            { q: '¿Cuál es la moda agrupada? (clase modal: [25–30), f<sub>i</sub>=12, f<sub>i−1</sub>=9, f<sub>i+1</sub>=7)', opts: ['25.00', '26.88', '27.50', '30.00'], ans: 1, fb: '<span style="font-size:.82rem">Mo = 25 + ' + F('3', '8') + '·5 = 25 + 1.875 ≈ 26.88</span>' },
+            { q: '¿Qué medida representa mejor al grupo de edades?', opts: ['La media, porque es el promedio', 'La moda, porque es la más frecuente', 'Todas son similares y representan bien el centro', 'Ninguna sirve'], ans: 2, fb: 'Las tres medidas son muy cercanas (≈26.93, ≈26.88, ≈26.88), lo que indica que los datos están bien centrados.' }
+        ];
+        let pIdx = 0, pScore = 0, pAnswered = false;
+        function loadPract() {
+            const q = practData[pIdx]; document.getElementById('practQ').innerHTML = q.q;
+            const og = document.getElementById('practOpts'); og.innerHTML = ''; pAnswered = false;
+            q.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt-btn'; b.innerHTML = o; b.onclick = () => checkPract(i, b); og.appendChild(b); });
+            document.getElementById('practFb').className = 'feedback'; document.getElementById('practFb').innerHTML = '';
+            document.getElementById('practNext').style.display = 'none';
+            document.getElementById('practScore').textContent = 'Pregunta ' + (pIdx + 1) + ' de ' + practData.length;
+        }
+        function checkPract(i, btn) {
+            if (pAnswered) return; pAnswered = true;
+            const q = practData[pIdx]; const btns = document.querySelectorAll('#practOpts .opt-btn'); btns.forEach(b => b.style.pointerEvents = 'none');
+            if (i === q.ans) { btn.classList.add('correct'); pScore++; document.getElementById('practFb').className = 'feedback ok'; document.getElementById('practFb').innerHTML = '¡Correcto! ' + q.fb; }
+            else { btn.classList.add('wrong'); btns[q.ans].classList.add('correct'); document.getElementById('practFb').className = 'feedback err'; document.getElementById('practFb').innerHTML = 'Incorrecto. ' + q.fb; }
+            document.getElementById('practNext').style.display = 'inline-block';
+        }
+        function nextPract() { pIdx++; if (pIdx >= practData.length) { document.getElementById('practQ').innerHTML = '🎉 ¡Ejercicio completado! Aciertos: ' + pScore + '/' + practData.length; document.getElementById('practOpts').innerHTML = ''; document.getElementById('practFb').className = 'feedback'; document.getElementById('practNext').style.display = 'none'; document.getElementById('practScore').textContent = 'Finalizado'; return; } loadPract(); }
+        loadPract();
+
+        update();
+    </script>
+</body>
+
+</html>
